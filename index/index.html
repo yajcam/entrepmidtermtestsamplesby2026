@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrepreneurship Quiz — GEC 18</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf8f4;
+  --surface: #ffffff;
+  --surface2: #f4f1eb;
+  --border: #e2ddd5;
+  --accent: #c47b3a;
+  --accent-light: #f5e8d8;
+  --accent2: #4a7c6f;
+  --accent2-light: #dceee9;
+  --text: #2c2416;
+  --text-muted: #7a6e60;
+  --correct: #4a7c6f;
+  --correct-bg: #dceee9;
+  --wrong: #b85c3a;
+  --wrong-bg: #fae8e2;
+  --info: #4a6fa5;
+  --info-bg: #e8eef7;
+  --shadow: 0 2px 12px rgba(44,36,22,0.08);
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+header {
+  background: var(--surface);
+  border-bottom: 2px solid var(--border);
+  padding: 24px 32px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+
+header h1 {
+  font-family: 'Lora', serif;
+  font-size: 1.5rem;
+  color: var(--accent);
+  letter-spacing: -0.01em;
+}
+
+header p { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+
+.progress-bar-wrap {
+  margin-top: 10px;
+  background: var(--border);
+  border-radius: 99px;
+  height: 6px;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 99px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+
+.score-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 4px 12px;
+  border-radius: 99px;
+  margin-top: 8px;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+}
+
+/* Section headers */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 40px 0 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--border);
+}
+.section-header .label {
+  font-family: 'Lora', serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.section-header .badge {
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 99px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.section-header .count {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+/* Question card */
+.q-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin-bottom: 14px;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.q-card:hover { box-shadow: var(--shadow); }
+
+.q-num {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+
+.q-text {
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 14px;
+  line-height: 1.55;
+}
+
+/* Multiple Choice */
+.mc-options { display: flex; flex-direction: column; gap: 8px; }
+
+.mc-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  user-select: none;
+  background: var(--bg);
+}
+.mc-opt:not(.locked):hover {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  transform: translateX(2px);
+}
+.mc-opt.locked { cursor: default; }
+.mc-opt .opt-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--border);
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: background 0.2s, color 0.2s;
+}
+.mc-opt.correct-ans { background: var(--correct-bg); border-color: var(--correct); }
+.mc-opt.correct-ans .opt-letter { background: var(--correct); color: #fff; }
+.mc-opt.wrong-ans { background: var(--wrong-bg); border-color: var(--wrong); }
+.mc-opt.wrong-ans .opt-letter { background: var(--wrong); color: #fff; }
+.mc-opt.selected-correct { background: var(--correct-bg); border-color: var(--correct); }
+.mc-opt.selected-correct .opt-letter { background: var(--correct); color: #fff; }
+.mc-opt.selected-wrong { background: var(--wrong-bg); border-color: var(--wrong); }
+.mc-opt.selected-wrong .opt-letter { background: var(--wrong); color: #fff; }
+
+.hint-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 8px;
+}
+
+/* Feedback bubble */
+.feedback {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  animation: fadeIn 0.3s ease;
+}
+.feedback.show { display: block; }
+.feedback.correct { background: var(--correct-bg); color: var(--correct); border-left: 3px solid var(--correct); }
+.feedback.wrong { background: var(--wrong-bg); color: var(--wrong); border-left: 3px solid var(--wrong); }
+.feedback.info { background: var(--info-bg); color: var(--info); border-left: 3px solid var(--info); }
+
+/* Identification */
+.id-wrap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.id-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.id-chip {
+  padding: 5px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 99px;
+  font-size: 0.82rem;
+  background: var(--bg);
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+.id-chip:not(.used):not(.locked):hover { background: var(--accent-light); border-color: var(--accent); }
+.id-chip.used { opacity: 0.35; cursor: default; pointer-events: none; }
+.id-chip.locked { cursor: default; }
+.id-input {
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  min-width: 180px;
+  font-size: 0.9rem;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+  cursor: pointer;
+}
+.id-input:focus { border-color: var(--accent); background: var(--surface); }
+.id-input.correct-field { border-color: var(--correct); background: var(--correct-bg); color: var(--correct); font-weight: 600; cursor: default; }
+.id-input.wrong-field { border-color: var(--wrong); background: var(--wrong-bg); color: var(--wrong); cursor: default; }
+.id-check-btn {
+  padding: 7px 18px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: background 0.15s, transform 0.1s;
+}
+.id-check-btn:hover { background: #a8672d; transform: translateY(-1px); }
+.id-check-btn:disabled { background: var(--border); color: var(--text-muted); cursor: default; transform: none; }
+
+/* True or False */
+.tf-btns { display: flex; gap: 10px; margin-bottom: 10px; }
+.tf-btn {
+  padding: 9px 28px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  transition: all 0.15s;
+}
+.tf-btn:not(.locked):hover { border-color: var(--accent); background: var(--accent-light); }
+.tf-btn.locked { cursor: default; }
+.tf-btn.selected-t, .tf-btn.selected-f { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tf-btn.t-correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+.tf-btn.f-correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+.tf-btn.t-wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); }
+.tf-btn.f-wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); }
+
+/* Enumeration */
+.enum-fields { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.enum-row { display: flex; align-items: center; gap: 8px; }
+.enum-num { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); width: 18px; flex-shrink: 0; }
+.enum-input {
+  flex: 1;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 0.88rem;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.enum-input:focus { border-color: var(--accent); background: var(--surface); }
+.enum-input.correct-field { border-color: var(--correct); background: var(--correct-bg); color: var(--correct); }
+.enum-input.partial-field { border-color: #c4a030; background: #fdf5dc; color: #7a5c10; }
+.enum-input.wrong-field { border-color: var(--wrong); background: var(--wrong-bg); color: var(--wrong); }
+.enum-submit {
+  padding: 7px 18px;
+  background: var(--accent2);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: background 0.15s;
+  margin-top: 4px;
+}
+.enum-submit:hover { background: #3a6458; }
+.enum-submit:disabled { background: var(--border); color: var(--text-muted); cursor: default; }
+
+/* Essay */
+.essay-textarea {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.88rem;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  resize: vertical;
+  min-height: 90px;
+  outline: none;
+  margin-bottom: 8px;
+  transition: border-color 0.2s;
+}
+.essay-textarea:focus { border-color: var(--accent2); background: var(--surface); }
+.essay-submit {
+  padding: 7px 18px;
+  background: var(--info);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: background 0.15s;
+}
+.essay-submit:hover { background: #3a5a8a; }
+.essay-submit:disabled { background: var(--border); color: var(--text-muted); cursor: default; }
+.keywords-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.keywords-hint span { color: var(--accent); font-weight: 600; }
+
+.keyword-match {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+.kw-tag {
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 0.73rem;
+  font-weight: 600;
+}
+.kw-found { background: var(--correct-bg); color: var(--correct); }
+.kw-missing { background: var(--wrong-bg); color: var(--wrong); }
+
+@keyframes fadeIn { from { opacity:0; transform: translateY(4px); } to { opacity:1; transform: none; } }
+
+.summary-box {
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  text-align: center;
+  margin-top: 50px;
+  animation: fadeIn 0.5s ease;
+}
+.summary-box h2 { font-family:'Lora',serif; font-size: 1.6rem; color: var(--accent); margin-bottom: 8px; }
+.summary-box p { color: var(--text-muted); font-size: 0.95rem; }
+.summary-score { font-size: 2.8rem; font-weight: 700; color: var(--accent); margin: 12px 0; }
+.reset-btn {
+  margin-top: 18px;
+  padding: 11px 32px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: background 0.15s;
+}
+.reset-btn:hover { background: #a8672d; }
+
+.nav-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.nav-tab {
+  padding: 7px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 99px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--bg);
+  transition: all 0.15s;
+  font-family: 'DM Sans', sans-serif;
+}
+.nav-tab.active, .nav-tab:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.section-panel { display: none; }
+.section-panel.active { display: block; }
+
+/* Responsive */
+@media (max-width: 600px) {
+  header { padding: 16px; }
+  .container { padding: 20px 12px 60px; }
+  .q-card { padding: 14px; }
+  .tf-btns { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Entrepreneurship with Business Plan — GEC 18</h1>
+  <p>Topics 1 & 2 · 300 Questions · Double-click MC options to answer</p>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progBar"></div></div>
+  <div class="score-badge">Score: <span id="scoreDisplay">0</span> / <span id="totalAnswered">0</span></div>
+</header>
+
+<div class="container">
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('mc')">Multiple Choice</button>
+    <button class="nav-tab" onclick="showSection('id')">Identification</button>
+    <button class="nav-tab" onclick="showSection('tf')">True or False</button>
+    <button class="nav-tab" onclick="showSection('enum')">Enumeration</button>
+    <button class="nav-tab" onclick="showSection('essay')">Essay</button>
+  </div>
+
+  <!-- MULTIPLE CHOICE -->
+  <div class="section-panel active" id="sec-mc">
+    <div class="section-header">
+      <span class="label">Multiple Choice</span>
+      <span class="badge">MC</span>
+      <span class="count">120 items · Double-click to answer</span>
+    </div>
+    <div id="mc-container"></div>
+  </div>
+
+  <!-- IDENTIFICATION -->
+  <div class="section-panel" id="sec-id">
+    <div class="section-header">
+      <span class="label">Identification</span>
+      <span class="badge" style="background:var(--accent2)">ID</span>
+      <span class="count">60 items · Choose from word bank</span>
+    </div>
+    <div id="id-container"></div>
+  </div>
+
+  <!-- TRUE OR FALSE -->
+  <div class="section-panel" id="sec-tf">
+    <div class="section-header">
+      <span class="label">True or False</span>
+      <span class="badge" style="background:#4a6fa5">T/F</span>
+      <span class="count">60 items · With explanations</span>
+    </div>
+    <div id="tf-container"></div>
+  </div>
+
+  <!-- ENUMERATION -->
+  <div class="section-panel" id="sec-enum">
+    <div class="section-header">
+      <span class="label">Enumeration</span>
+      <span class="badge" style="background:#7a5c10">ENUM</span>
+      <span class="count">30 items</span>
+    </div>
+    <div id="enum-container"></div>
+  </div>
+
+  <!-- ESSAY -->
+  <div class="section-panel" id="sec-essay">
+    <div class="section-header">
+      <span class="label">Essay Questions</span>
+      <span class="badge" style="background:#6a4a8a">ESSAY</span>
+      <span class="count">30 items · Keywords checked</span>
+    </div>
+    <div id="essay-container"></div>
+  </div>
+
+  <div class="summary-box" id="summaryBox" style="display:none">
+    <h2>Quiz Complete! 🎉</h2>
+    <div class="summary-score" id="finalScore">—</div>
+    <p>You have answered all 300 questions.</p>
+    <button class="reset-btn" onclick="resetAll()">Start Over</button>
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+
+const mcData = [
+  // Topic 1 - Intro to Entrepreneurship
+  {q:"Entrepreneurship refers to:", opts:["The person who runs a business","The act of creating, managing, and commercializing an idea or product while assuming risks and rewards","The process of selling goods only","Any form of employment"], ans:1},
+  {q:"An entrepreneur is:", opts:["Always the owner of a large corporation","Someone who manages and assumes the risks of a business venture","A person who works only for salary","Anyone who works in marketing"], ans:1},
+  {q:"Which of the following best describes the difference between entrepreneurship and an entrepreneur?", opts:["They mean the same thing","Entrepreneurship is the activity; an entrepreneur is the person","Entrepreneur is the process; entrepreneurship is the person","None of the above"], ans:1},
+  {q:"According to Dan Sullivan, an entrepreneur:", opts:["Always seeks compensation first","Does not expect compensation until they have created value for someone else","Avoids risk at all times","Focuses only on profit"], ans:1},
+  {q:"MSMEs in the Philippines account for approximately what percentage of all registered businesses?", opts:["75%","85%","99.58%","50%"], ans:2},
+  {q:"MSMEs in the Philippines employ what percentage of the workforce?", opts:["40%","50%","63%","80%"], ans:2},
+  {q:"The 'Negosyo Center' program is a government initiative by:", opts:["DOLE","DTI","BSP","SEC"], ans:1},
+  {q:"Jean-Baptiste Say frames the entrepreneur as a:", opts:["Risk-taker only","Coordinator of resources—land, labor, and capital","Government employee","Silent partner"], ans:1},
+  {q:"Which key characteristic of entrepreneurs refers to spotting unmet needs and envisioning solutions?", opts:["Risk-Taking and Resilience","Innovation and Creativity","Vision and Opportunity Recognition","Leadership and People Skills"], ans:2},
+  {q:"Which entrepreneurial trait involves crafting novel approaches to products, services, or processes?", opts:["Adaptability and Learning Orientation","Innovation and Creativity","Value-Driven Action","Financial Readiness"], ans:1},
+  {q:"Risk-Taking and Resilience as a trait means:", opts:["Avoiding all risks","Embracing uncertainty while persisting through setbacks","Seeking government grants only","Delegating all decisions"], ans:1},
+  {q:"'Value-Driven Action' as an entrepreneurial characteristic means:", opts:["Maximizing profit at any cost","Aligning business success with creating real benefits for others","Working independently without partners","Avoiding taxes legally"], ans:1},
+  {q:"In the Philippine setting, entrepreneurship is NOT confined to:", opts:["Creating new ventures only","Revitalization of existing enterprises","Adaptation of business models","All of the above are part of it"], ans:3},
+  {q:"Which government program provides startup funding for Filipino entrepreneurs?", opts:["SSS","StartUp Venture Fund","PhilHealth","Pag-IBIG"], ans:1},
+  {q:"The most obvious form of entrepreneurship is:", opts:["Employment","Starting a new business (startup company)","Investing in stocks","Working as a manager"], ans:1},
+  {q:"Entrepreneurship in the Philippine setting is described as a pursuit combining:", opts:["Creativity, risk-taking, and social responsibility","Memorization, compliance, and routine","Politics, religion, and economics","None of the above"], ans:0},
+  {q:"Which of these is a Philippine example of entrepreneurship (the activity)?", opts:["RJ Ledesma","The growth of Mercato Centrale as a food startup platform","Pacita Juan","Gina Lopez"], ans:1},
+  {q:"Which is a Philippine example of an entrepreneur (the person)?", opts:["The expansion of Lazada Philippines","The spread of community-based agribusiness cooperatives","Ray Alimurung, former CEO of Lazada Philippines","The development of eco-tourism resorts in Palawan"], ans:2},
+  {q:"The StartUp Venture Fund and Negosyo Center program are managed by:", opts:["DOLE and BSP","DTI","SEC and PSE","TESDA"], ans:1},
+  {q:"According to the module, which reflects the Filipino spirit of adaptability and perseverance?", opts:["Bureaucratic compliance","Entrepreneurship that combines creativity, risk-taking, and social responsibility","Employment in large corporations","Following government rules strictly"], ans:1},
+  {q:"Entrepreneurship drives economic development by:", opts:["Boosting innovation & technological advancement","Creating jobs & raising income","Spurring capital formation & wealth","All of the above"], ans:3},
+  {q:"In 2024, the Philippine creative sector generated approximately:", opts:["PHP 500 billion","PHP 1.94 trillion (~USD 35.7 billion)","PHP 3 trillion","PHP 1 trillion"], ans:1},
+  {q:"How many jobs did Philippine creative industries support in 2024?", opts:["1 million","3.5 million","7.51 million","10 million"], ans:2},
+  {q:"Filipino entrepreneurs, despite comprising about 10% of adults, generate around:", opts:["30% of employment","50% of employment","70% of employment","90% of employment"], ans:2},
+  {q:"GCash became a fintech unicorn in:", opts:["2020","2022","2024","2019"], ans:2},
+  {q:"GCash's growth under Mynt transformed:", opts:["Agricultural exports","Digital payments access nationwide","Tourism industry","Manufacturing sector"], ans:1},
+  {q:"The trait 'Passion with Purpose' means:", opts:["Chasing only financial gain","Success demands intrinsic motivation driven by meaningful goals","Working longer hours than competitors","Avoiding family commitments"], ans:1},
+  {q:"'Decisive Agility' as an entrepreneurial trait means:", opts:["Waiting for complete information before deciding","Making timely decisions even when all information isn't available","Following the majority opinion","Relying on consultants only"], ans:1},
+  {q:"'Calculated Fearlessness' means:", opts:["Taking reckless risks","Taking educated risks and remaining calm through uncertainty","Avoiding all difficult situations","Partnering with government only"], ans:1},
+  {q:"'Financial Readiness' for entrepreneurs means:", opts:["Having a million pesos in savings","Building personal runway—capacity to go without income during critical startup phases","Getting a bank loan before starting","Hiring an accountant first"], ans:1},
+  {q:"'Zoom Lens Perspective' means:", opts:["Always focusing on small details only","Switching fluidly between big-picture vision and practical detail","Only looking at the long-term","Ignoring competitors"], ans:1},
+  {q:"'Balance' as an entrepreneurial trait involves:", opts:["Maximizing work hours at all costs","Sustaining personal well-being and avoiding burnout","Delegating all tasks to employees","Focusing only on business, not health"], ans:1},
+  {q:"Which entrepreneurial trait involves continuously refining ideas because ventures evolve far from their original blueprint?", opts:["Salesmanship","Zoom Lens Perspective","Flexibility & Evolvability","Balance"], ans:2},
+  {q:"Entrepreneurship supports balanced regional growth by:", opts:["Concentrating businesses in Metro Manila","Decentralizing and fostering resilience across diverse economic structures","Nationalizing private enterprises","Reducing competition"], ans:1},
+  {q:"Market Competition as a mechanism of entrepreneurship:", opts:["Reduces innovation","Improves quality, lowers prices, and stimulates existing businesses","Eliminates small businesses","Encourages monopolies"], ans:1},
+  // Topic 2 - Small Business & Sound Business Ideas
+  {q:"According to R.G. Medina under the market share approach, a small business is defined as one which is:", opts:["Government-owned and operation-dominant","Independently owned and not dominant in its field","Publicly listed and large","Franchise-based"], ans:1},
+  {q:"Under the total assets approach, the Magna Carta for Small Enterprises requires total assets above 1.5 million to:", opts:["5 million to be small","10 million to be small","1 million to be small","500,000 to be small"], ans:0},
+  {q:"Enterprises with total assets valued at 1.5 million and below are classified as:", opts:["Small businesses","Medium enterprises","Microenterprises","Large enterprises"], ans:2},
+  {q:"Which is a disadvantage of the total assets approach in defining small business?", opts:["It is subjective","Asset values are affected by inflation over time","It ignores market share","It favors large corporations"], ans:1},
+  {q:"Small businesses may be classified into how many types?", opts:["3","4","5","6"], ans:2},
+  {q:"Which is NOT one of the five types of small business?", opts:["Manufacturing","Service","Wholesaling","Banking"], ans:3},
+  {q:"A manufacturing business is one involved in:", opts:["Selling finished goods directly to consumers only","Conversion of raw materials into products needed by society","Distributing goods in bulk","Providing personal services"], ans:1},
+  {q:"Examples of small manufacturing businesses according to R.G. Medina include:", opts:["Accounting firms and law offices","Bakeries, tricycle sidecar assembly shops, and bagoong manufacturers","Drugstores and appliance stores","Movie houses and resorts"], ans:1},
+  {q:"Service businesses that provide services to other businesses are called:", opts:["Personal services","Business services","Repair services","Entertainment services"], ans:1},
+  {q:"Tutoring services, massage parlors, and voice lessons are examples of:", opts:["Business services","Repair services","Personal services","Education services"], ans:2},
+  {q:"Wholesaling is defined as:", opts:["Retail sale directly to consumers","The sale of merchandise in bulk to a retailer for repackaging and resale","Manufacturing goods for export","Providing after-sales support"], ans:1},
+  {q:"Because wholesalers buy in large quantities, they can:", opts:["Charge more per item","Charge less per item","Avoid taxes","Sell directly to final consumers only"], ans:1},
+  {q:"Retailing covers activities in the sale of goods and/or services to:", opts:["Other businesses","The government","Final consumers","Wholesalers"], ans:2},
+  {q:"General construction firms perform subcontracting jobs such as:", opts:["Food processing and packaging","Installing electrical facilities and sewerage","Teaching and training","Banking and finance"], ans:1},
+  {q:"Which is a characteristic of small businesses?", opts:["Multiple management teams","Small capital requirement supplied by a single or few individuals","Multinational operations","Government ownership"], ans:1},
+  {q:"'Independent Management' as a small business characteristic means:", opts:["The business is managed by hired professionals only","The owner is also the manager","The government appoints the manager","Management is outsourced"], ans:1},
+  {q:"'Mostly local operation' as a small business characteristic means:", opts:["The business cannot grow beyond local markets","Small business usually operates in a certain locality, though the market is sometimes not confined locally","International operation is impossible for small businesses","Small businesses cannot use the internet"], ans:1},
+  {q:"Small businesses support the government by:", opts:["Lobbying for lower taxes","Paying taxes and performing other functions","Providing free services to government","Exporting goods duty-free"], ans:1},
+  {q:"According to R.G. Medina, individuals can improve their economic lot by being:", opts:["An employee, a professional, or a small business operator","A politician, a soldier, or a teacher","A government worker, a doctor, or a lawyer","None of the above"], ans:0},
+  {q:"A small business operator's freedom to act is limited only by:", opts:["Government regulations","His own potential; he can revise targets within short notice","His employees' skills","Market prices"], ans:1},
+  {q:"Which advantage of small business operation is NOT available to employees?", opts:["Fixed work schedule","Opportunity to reap unlimited profits","Fixed monthly pay","Health benefits"], ans:1},
+  {q:"The opportunity for a small business operator to 'Reach Full Potential' means:", opts:["Working prescribed targets set by management","His freedom to act is limited only by his potential and he can revise targets","Earning the highest salary in the industry","Being promoted to senior management"], ans:1},
+  {q:"'Uncertainty of Income' is listed as which type of consideration for small business operators?", opts:["Advantage","Disadvantage","Characteristic","Feasibility criterion"], ans:1},
+  {q:"Which is NOT a disadvantage of operating a small business?", opts:["Risk of losing entire capital investment","Lower quality of life until business gets established","Complete responsibility","Opportunity to make unlimited profits"], ans:3},
+  {q:"What motivates people most to become entrepreneurs according to the module?", opts:["Desire to be one's own boss, financial rewards, job security, and improved quality of life","Fear of unemployment alone","Family tradition","Government incentives only"], ans:0},
+  {q:"A person becomes their own boss in entrepreneurship, meaning:", opts:["They have no responsibilities","They have freedom to choose how to spend their time and direct their business","They are answerable to nobody, including the law","They earn a fixed salary"], ans:1},
+  {q:"'The greater the risk, the greater the reward' applies to:", opts:["Government employment","Entrepreneurship and business ventures","Part-time jobs","Professional careers"], ans:1},
+  {q:"What is a 'business idea' according to the module?", opts:["Any product sold in the market","The economic opportunity within reach of the entrepreneur that will provide desirable value","A government-approved business plan","A franchise agreement"], ans:1},
+  {q:"The procedure for determining the best business idea involves:", opts:["Preparation of list, screening, final selection","Research, development, manufacturing","Marketing, selling, distribution","Finance, audit, compliance"], ans:0},
+  {q:"Business ideas may be found through:", opts:["Unanticipated means and deliberate search","Luck and chance alone","Government mandates","Bank recommendations only"], ans:0},
+  {q:"'Deliberate search' for business ideas uses:", opts:["Random guessing","Using search questions and idea prompting","Waiting for chance events","Copying competitors"], ans:1},
+  {q:"Business ideas may be screened using:", opts:["Market feasibility, technical feasibility, financing feasibility, financial feasibility","Political, legal, social, economic feasibility","Cost-benefit, SWOT, PESTLE, Porter's Five Forces","None of the above"], ans:0},
+  {q:"Market feasibility requires which two positive indications?", opts:["Capital and technology","Stable and sufficient demand; potential competitive strength of the firm","Location and manpower","Branding and distribution"], ans:1},
+  {q:"Technical feasibility concerns:", opts:["Whether you can raise enough money","Whether the business idea can actually be executed and assembled in terms of resources, materials, and manpower","Whether there is market demand","Whether permits are available"], ans:1},
+  {q:"Financing feasibility screens out ideas that:", opts:["Have too much demand","Cannot provide some indication of profitability","Require too much technology","Are too creative"], ans:1},
+  {q:"After screening, the final selection list may be:", opts:["Status quo, shortlist, or zero listing","Excellent, good, or poor","Approved, pending, or rejected","Local, national, or international"], ans:0},
+  {q:"'Zero listing' as a result of final selection means:", opts:["All ideas passed","Some ideas were eliminated","All business ideas listed were eliminated","Screening was skipped"], ans:2},
+  {q:"A 'projected income statement' is:", opts:["A historical record of past profits","A financial record summarizing a firm's planned or expected financial performance in terms of revenues, expenses, and profits over a time period","A bank statement","A balance sheet of assets only"], ans:1},
+  {q:"A 'projected cash flow statement' shows:", opts:["Only revenues","The planned or expected cash sale and/or purchase","Employee salaries","Tax obligations"], ans:1},
+  {q:"Which Philippine law simplifies business registration and reduces red tape?", opts:["Republic Act No. 11337","Republic Act No. 11032","Republic Act No. 9184","Republic Act No. 6727"], ans:1},
+  {q:"In the Philippine context, pakikipagkapwa benefits entrepreneurs because it:", opts:["Helps reduce production costs","Builds community trust and business networks","Eliminates competition","Avoids tax obligations"], ans:1},
+  {q:"A person with a high need for achievement will:", opts:["Avoid risks at all costs","Set challenging goals and persist","Rely on luck for success","Focus only on personal gain"], ans:1},
+  {q:"Believing that you can control your own business outcomes reflects:", opts:["Social capital","Locus of control","Risk tolerance","Business acumen"], ans:1},
+  // Additional MC questions
+  {q:"The Philippine Innovative Startup Act is:", opts:["Republic Act No. 6977","Republic Act No. 11337","Republic Act No. 9184","Republic Act No. 6727"], ans:1},
+  {q:"The Magna Carta for Small Enterprises is:", opts:["Republic Act No. 6977","Republic Act No. 11032","Republic Act No. 9184","Republic Act No. 11337"], ans:0},
+  {q:"Entrepreneurship as described by the module is the endeavor of:", opts:["Creating, owning, and commercializing an idea, technology, product, or service, and assuming associated risks and rewards","Selling goods and services to consumers","Working as a manager in a company","Investing in the stock market"], ans:0},
+  {q:"The 'Emotional Intelligence & Creativity' trait involves:", opts:["Purely technical skills","Understanding oneself and others, along with creative thinking, driving innovative solutions","Avoiding all emotional decisions","Delegating creative work to others"], ans:1},
+  {q:"'Personality Traits & Team Dynamics' research reveals:", opts:["Only one personality type succeeds","Studies reveal varied founder personality types; successful startups often have teams balancing diverse traits","All entrepreneurs are introverts","Solo founders outperform teams"], ans:1},
+  {q:"The Ease of Doing Business and Efficient Government Service Delivery Act of 2018 is:", opts:["Republic Act No. 11337","Republic Act No. 11032","Republic Act No. 9184","Republic Act No. 6727"], ans:1},
+  {q:"Which best describes a 'free enterprise system'?", opts:["A system where the government owns all businesses","A system where individuals are free to create and operate businesses with minimal restrictions","A system where only large corporations can operate","A system with no regulations at all"], ans:1},
+  {q:"'Salesmanship' as an entrepreneurial trait means:", opts:["Only working in sales departments","Whether pitching investors, customers, or teammates—selling is constant","Avoiding negotiations","Focusing on product development only"], ans:1},
+  {q:"'Self-Confidence & Team Humility' combines:", opts:["Arrogance and stubbornness","Personal conviction with humility—being willing to do the little things while leading big efforts","Overconfidence and delegation","Risk aversion and team management"], ans:1},
+  {q:"According to the module, entrepreneurship in the Philippine context plays a vital role in:", opts:["Reducing innovation","Fostering economic growth, generating employment, and promoting innovation","Increasing unemployment","Limiting market competition"], ans:1},
+  {q:"The 'Resilience & Perseverance' trait as identified in 2024–2025 research means:", opts:["Avoiding all failures","The capacity to withstand setbacks and persist in the face of failure","Always succeeding on the first try","Relying on others to solve problems"], ans:1},
+  {q:"Vision & Leadership as a trait of successful entrepreneurs means:", opts:["Following instructions from supervisors","Successful entrepreneurs articulate a compelling vision and cultivate strong company cultures","Focusing only on financial results","Micromanaging every employee"], ans:1},
+  {q:"Adaptability & Flexibility as a success factor means:", opts:["Sticking rigidly to the original plan","The ability to pivot and evolve based on changing conditions is a major success factor","Avoiding market research","Hiring only experienced staff"], ans:1},
+  {q:"Which mechanism shows how entrepreneurs contribute to 'National Economic Growth'?", opts:["Reduce GDP","Contribute to GDP growth and increase per capita income","Increase inflation","Create monopolies"], ans:1},
+  {q:"Job Creation as an entrepreneurial mechanism:", opts:["Only creates temporary jobs","Provides employment, reduces poverty, and raises income levels","Reduces the need for skilled workers","Limits economic mobility"], ans:1},
+  {q:"Wealth & Capital Formation through entrepreneurship:", opts:["Reduces national savings","Generates and reinvests wealth; mobilizes national savings","Concentrates wealth among a few","Discourages investment"], ans:1},
+  {q:"Regional & Social Impact of entrepreneurship:", opts:["Only benefits urban areas","Boosts development in under-served regions; enhances community well-being","Increases regional inequality","Reduces local employment"], ans:1},
+  {q:"Innovation & Technology as an entrepreneurial mechanism:", opts:["Slows technological progress","Introduces new products/services; improves productivity and competitiveness","Reduces the need for innovation","Creates obsolescence"], ans:1},
+  {q:"A small business under the market share approach does NOT control:", opts:["Its own products","A sizable share of its market—when total sales are less than 1% of total demand","Its own employees","Its own management"], ans:1},
+  {q:"According to the module, the premise about properly managed small businesses is:", opts:["They will always remain small","Their chances of becoming large enterprises are increased","They should avoid competition","They cannot employ skilled workers"], ans:1},
+  {q:"The acquisition cost of a product could be improved by offering:", opts:["Higher prices than competitors","The latest low prices model of a certain brand compared to competition","Reduced quality","Fewer features"], ans:1},
+  {q:"'Idea Prompting' in business idea generation refers to:", opts:["Random brainstorming without structure","Encounters with someone else's idea, customer requests, or events providing hints or cues leading to business ideas","Copying existing businesses","Government-mandated business activities"], ans:1},
+  {q:"'Using Search Questions' in deliberate search involves:", opts:["Generic questions with no specific focus","Drawing out specific answers to provide answers to business needs","Asking employees for suggestions only","Government surveys"], ans:1},
+  {q:"Improvement of service to customers may mean:", opts:["Reducing service hours","Faster delivery or prompt after-sales service when required","Charging higher prices","Reducing staff"], ans:1},
+  {q:"A business idea must pass the 'Competitive Strength' test meaning:", opts:["The business has no competitors","The venture can effectively compete with current or potential competitors in terms of product offerings, price, distribution, and promotion","The business is the only one in its field","The government protects the business from competition"], ans:1},
+  {q:"'Stable and Sufficient Demand' for market feasibility means:", opts:["Demand that declines every year","Demand that remains constant or shows signs of growth through long periods, large enough to justify investments","Any demand regardless of size","Government-guaranteed demand only"], ans:1},
+  {q:"The projected balance sheet shows:", opts:["Only revenues and expenses","The planned or expected financial position of the enterprise on a particular date","Employee performance records","Tax obligations only"], ans:1},
+  {q:"A 'shortlist' as a result of final selection means:", opts:["All ideas were eliminated","All ideas passed","Some of the ideas generated were eliminated","Screening was repeated"], ans:2},
+  {q:"According to the module, the desire to create one's own job security motivates entrepreneurs because:", opts:["Government jobs are unstable","Some employees feel their jobs are not secure and may be fired for various reasons","Entrepreneurship requires no work","All companies offer lifelong employment"], ans:1},
+  {q:"The desire to improve quality of life motivates entrepreneurs because:", opts:["Employment always provides full schedule control","Entrepreneurship provides control over work schedules and choice of business type compatible with desired lifestyle","All jobs provide the same quality of life","Government employees have better benefits"], ans:1},
+  {q:"According to the module, in a free enterprise system:", opts:["The government owns all businesses","Individuals are free to create and operate businesses with minimal restrictions","Only large corporations can participate","There are no regulations"], ans:1},
+  {q:"An entrepreneur's 'Opportunity to Make a Contribution to Society' refers to:", opts:["Working for free","Making innovative products available to the public and receiving recognition for efforts","Paying the highest taxes","Employing the most workers in the industry"], ans:1},
+  {q:"According to Say's classical view, entrepreneurship requires:", opts:["Only financial capital","Vision, leadership, and the courage to act amid uncertainty in coordinating resources","Only market knowledge","Only technical skills"], ans:1},
+];
+
+const idData = [
+  {q:"The economic activity of identifying, developing, and bringing a business idea to life, organizing and managing resources, assuming risks, and innovating to create value and generate profit.", ans:"Entrepreneurship", bank:["Entrepreneurship","Entrepreneur","Small Business","Innovation","Business Plan","Microenterprise","MSMEs","Startup Company","Negosyo Center","Wholesaling"]},
+  {q:"The individual who conceives, initiates, and operates a business venture, assuming its risks and rewards and applying creativity, innovation, leadership, and decision-making skills.", ans:"Entrepreneur", bank:["Entrepreneur","Entrepreneurship","Small Business","Innovation","Business Plan","Microenterprise","MSMEs","Startup Company","Negosyo Center","Wholesaling"]},
+  {q:"A business that is independently owned and operated and not dominant in its field of operation.", ans:"Small Business", bank:["Small Business","Entrepreneurship","Entrepreneur","MSMEs","Microenterprise","Retailing","Wholesaling","Innovation","Business Plan","Startup Company"]},
+  {q:"The introduction of something new—a new product, process, service, or business model—that creates value.", ans:"Innovation", bank:["Innovation","Entrepreneurship","Entrepreneur","Small Business","Business Plan","MSMEs","Negosyo Center","Retailing","Wholesaling","Startup Company"]},
+  {q:"A formal document that outlines a business's goals, strategies, market analysis, and financial projections.", ans:"Business Plan", bank:["Business Plan","Innovation","Entrepreneurship","Entrepreneur","Small Business","MSMEs","Negosyo Center","Retailing","Wholesaling","Startup Company"]},
+  {q:"Enterprises with total assets of 1.5 million pesos and below under the Magna Carta for Small Enterprises.", ans:"Microenterprise", bank:["Microenterprise","Small Business","MSMEs","Innovation","Business Plan","Entrepreneurship","Entrepreneur","Negosyo Center","Retailing","Wholesaling"]},
+  {q:"Micro, Small, and Medium Enterprises—the backbone of the Philippine economy comprising over 99% of registered businesses.", ans:"MSMEs", bank:["MSMEs","Microenterprise","Small Business","Innovation","Business Plan","Entrepreneurship","Entrepreneur","Negosyo Center","Retailing","Wholesaling"]},
+  {q:"A new business also known as a 'startup company'—the most obvious form of entrepreneurship.", ans:"Startup Company", bank:["Startup Company","MSMEs","Microenterprise","Small Business","Innovation","Business Plan","Entrepreneurship","Entrepreneur","Negosyo Center","Wholesaling"]},
+  {q:"A government program under DTI that aims to uplift the lives of locally inspired individuals aiming for a better economic situation.", ans:"Negosyo Center", bank:["Negosyo Center","Startup Company","MSMEs","Microenterprise","Small Business","Innovation","Business Plan","Entrepreneurship","Entrepreneur","Wholesaling"]},
+  {q:"The sale of merchandise in bulk to a retailer for repackaging and resale in smaller quantities at a higher price.", ans:"Wholesaling", bank:["Wholesaling","Negosyo Center","Startup Company","MSMEs","Microenterprise","Small Business","Innovation","Business Plan","Entrepreneurship","Retailing"]},
+  {q:"Activities involved in the sale of goods and/or services to the final consumers.", ans:"Retailing", bank:["Retailing","Wholesaling","Negosyo Center","Startup Company","MSMEs","Microenterprise","Small Business","Innovation","Business Plan","Entrepreneurship"]},
+  {q:"The economic opportunity within reach of the entrepreneur which will provide desirable value.", ans:"Business Idea", bank:["Business Idea","Retailing","Wholesaling","Negosyo Center","Startup Company","MSMEs","Microenterprise","Small Business","Innovation","Business Plan"]},
+  {q:"The method of finding business ideas without serious effort, from work, hobbies, acquaintances, or chance events.", ans:"Unanticipated Means", bank:["Unanticipated Means","Business Idea","Retailing","Wholesaling","Negosyo Center","Startup Company","MSMEs","Microenterprise","Small Business","Innovation"]},
+  {q:"A type of idea generation using search questions and idea prompting to deliberately find business opportunities.", ans:"Deliberate Search", bank:["Deliberate Search","Unanticipated Means","Business Idea","Retailing","Wholesaling","Negosyo Center","Startup Company","MSMEs","Microenterprise","Small Business"]},
+  {q:"The ability to spot unmet needs and envision solutions—a key characteristic of successful entrepreneurs.", ans:"Vision and Opportunity Recognition", bank:["Vision and Opportunity Recognition","Deliberate Search","Unanticipated Means","Business Idea","Retailing","Wholesaling","Negosyo Center","Startup Company","MSMEs","Microenterprise"]},
+  {q:"The capacity to withstand setbacks and persist in the face of failure—an essential entrepreneurial trait.", ans:"Resilience and Perseverance", bank:["Resilience and Perseverance","Vision and Opportunity Recognition","Deliberate Search","Unanticipated Means","Business Idea","Retailing","Wholesaling","Negosyo Center","Startup Company","MSMEs"]},
+  {q:"A forecasted financial statement summarizing a firm's planned revenues, expenses, and profits over a given time period.", ans:"Projected Income Statement", bank:["Projected Income Statement","Resilience and Perseverance","Vision and Opportunity Recognition","Deliberate Search","Unanticipated Means","Business Idea","Retailing","Wholesaling","Negosyo Center","Startup Company"]},
+  {q:"The planned or expected financial position of the enterprise on a particular date.", ans:"Projected Balance Sheet", bank:["Projected Balance Sheet","Projected Income Statement","Resilience and Perseverance","Vision and Opportunity Recognition","Deliberate Search","Unanticipated Means","Business Idea","Retailing","Wholesaling","Negosyo Center"]},
+  {q:"The planned or expected cash sale and/or purchase shown in a financial forecast.", ans:"Projected Cash Flow Statement", bank:["Projected Cash Flow Statement","Projected Balance Sheet","Projected Income Statement","Resilience and Perseverance","Vision and Opportunity Recognition","Deliberate Search","Unanticipated Means","Business Idea","Retailing","Wholesaling"]},
+  {q:"The stage in determining the best business idea where listed ideas that did not pass the adapted criteria are removed.", ans:"Screening", bank:["Screening","Projected Cash Flow Statement","Projected Balance Sheet","Projected Income Statement","Resilience and Perseverance","Vision and Opportunity Recognition","Deliberate Search","Unanticipated Means","Business Idea","Retailing"]},
+  {q:"The feasibility criterion that checks whether the business idea has stable demand and competitive strength in the market.", ans:"Market Feasibility", bank:["Market Feasibility","Screening","Projected Cash Flow Statement","Projected Balance Sheet","Projected Income Statement","Resilience and Perseverance","Vision and Opportunity Recognition","Deliberate Search","Unanticipated Means","Business Idea"]},
+  {q:"The feasibility criterion assessing whether the business idea can realistically be executed in terms of materials, manpower, and production.", ans:"Technical Feasibility", bank:["Technical Feasibility","Market Feasibility","Screening","Projected Cash Flow Statement","Projected Balance Sheet","Projected Income Statement","Resilience and Perseverance","Vision and Opportunity Recognition","Deliberate Search","Unanticipated Means"]},
+  {q:"The feasibility criterion that screens out business ideas that cannot provide some indication of profitability.", ans:"Financing Feasibility", bank:["Financing Feasibility","Technical Feasibility","Market Feasibility","Screening","Projected Cash Flow Statement","Projected Balance Sheet","Projected Income Statement","Resilience and Perseverance","Vision and Opportunity Recognition","Deliberate Search"]},
+  {q:"Analysis of projected financial statements including income statement, balance sheet, and cash flow to determine profitability.", ans:"Financial Feasibility", bank:["Financial Feasibility","Financing Feasibility","Technical Feasibility","Market Feasibility","Screening","Projected Cash Flow Statement","Projected Balance Sheet","Projected Income Statement","Resilience and Perseverance","Vision and Opportunity Recognition"]},
+  {q:"A small business type involved in the conversion of raw materials into products needed by society (e.g., bakeries, tricycle assembly shops).", ans:"Small Manufacturing Business", bank:["Small Manufacturing Business","Financial Feasibility","Financing Feasibility","Technical Feasibility","Market Feasibility","Screening","Projected Cash Flow Statement","Projected Balance Sheet","Projected Income Statement","Resilience and Perseverance"]},
+  {q:"Service businesses that provide service to other businesses such as accounting firms, janitorial firms, and security agencies.", ans:"Business Services", bank:["Business Services","Small Manufacturing Business","Financial Feasibility","Financing Feasibility","Technical Feasibility","Market Feasibility","Screening","Projected Cash Flow Statement","Projected Balance Sheet","Projected Income Statement"]},
+  {q:"The belief that one can control their own business outcomes—a key psychological trait of entrepreneurs.", ans:"Locus of Control", bank:["Locus of Control","Business Services","Small Manufacturing Business","Financial Feasibility","Financing Feasibility","Technical Feasibility","Market Feasibility","Screening","Projected Cash Flow Statement","Projected Balance Sheet"]},
+  {q:"The Philippine financial technology company that became a unicorn in 2024 by transforming digital payments access nationwide.", ans:"GCash", bank:["GCash","Locus of Control","Business Services","Small Manufacturing Business","Financial Feasibility","Financing Feasibility","Technical Feasibility","Market Feasibility","Screening","Projected Cash Flow Statement"]},
+  {q:"The co-founder of Mercato Centrale, cited as a Philippine example of an entrepreneur.", ans:"RJ Ledesma", bank:["RJ Ledesma","GCash","Locus of Control","Business Services","Small Manufacturing Business","Financial Feasibility","Financing Feasibility","Technical Feasibility","Market Feasibility","Screening"]},
+  {q:"The founder of Figaro Coffee Company and Echostore, cited as a Philippine entrepreneur promoting sustainable products.", ans:"Pacita Juan", bank:["Pacita Juan","RJ Ledesma","GCash","Locus of Control","Business Services","Small Manufacturing Business","Financial Feasibility","Financing Feasibility","Technical Feasibility","Market Feasibility"]},
+  {q:"The government agency that manages the Negosyo Center program and StartUp Venture Fund.", ans:"DTI", bank:["DTI","Pacita Juan","RJ Ledesma","GCash","Locus of Control","Business Services","Small Manufacturing Business","Financial Feasibility","Financing Feasibility","Technical Feasibility"]},
+  {q:"The view that frames entrepreneurship as a dynamic process of identifying opportunities, mobilizing resources, and delivering value—reflecting the Filipino spirit.", ans:"Philippine Entrepreneurship", bank:["Philippine Entrepreneurship","DTI","Pacita Juan","RJ Ledesma","GCash","Locus of Control","Business Services","Small Manufacturing Business","Financial Feasibility","Financing Feasibility"]},
+  {q:"The classical economist whose view frames the entrepreneur as a coordinator of resources—land, labor, and capital.", ans:"Jean-Baptiste Say", bank:["Jean-Baptiste Say","Philippine Entrepreneurship","DTI","Pacita Juan","RJ Ledesma","GCash","Locus of Control","Business Services","Small Manufacturing Business","Financial Feasibility"]},
+  {q:"A business thinker who stated that 'an entrepreneur is someone who does not expect compensation until they have created value for someone else.'", ans:"Dan Sullivan", bank:["Dan Sullivan","Jean-Baptiste Say","Philippine Entrepreneurship","DTI","Pacita Juan","RJ Ledesma","GCash","Locus of Control","Business Services","Small Manufacturing Business"]},
+  {q:"The condition where all listed business ideas pass the adapted screening criteria.", ans:"Status Quo", bank:["Status Quo","Dan Sullivan","Jean-Baptiste Say","Philippine Entrepreneurship","DTI","Pacita Juan","RJ Ledesma","GCash","Locus of Control","Business Services"]},
+  {q:"Small businesses perform the function of supplying products and services to other businesses that cannot economically produce these items themselves.", ans:"Suppliers of Products and Services to Other Businesses", bank:["Suppliers of Products and Services to Other Businesses","Status Quo","Dan Sullivan","Jean-Baptiste Say","Philippine Entrepreneurship","DTI","Pacita Juan","RJ Ledesma","GCash","Locus of Control"]},
+  {q:"Businesses engaged in building construction whether for private individuals, firms, or the government.", ans:"General Construction Firms", bank:["General Construction Firms","Suppliers of Products and Services to Other Businesses","Status Quo","Dan Sullivan","Jean-Baptiste Say","Philippine Entrepreneurship","DTI","Pacita Juan","RJ Ledesma","GCash"]},
+  {q:"Service businesses that provide repair services to owners of various machinery and appliances (e.g., auto repair shops, watch repair shops).", ans:"Repair Services", bank:["Repair Services","General Construction Firms","Suppliers of Products and Services to Other Businesses","Status Quo","Dan Sullivan","Jean-Baptiste Say","Philippine Entrepreneurship","DTI","Pacita Juan","RJ Ledesma"]},
+  {q:"The process of identifying opportunities that arise when an employee is in direct contact with customers and notices unmet needs not provided by the employer.", ans:"Person's Work", bank:["Person's Work","Repair Services","General Construction Firms","Suppliers of Products and Services to Other Businesses","Status Quo","Dan Sullivan","Jean-Baptiste Say","Philippine Entrepreneurship","DTI","Pacita Juan"]},
+  {q:"A business opportunity discovered when someone else makes the entrepreneur aware of a market opportunity through conversation or casual remarks.", ans:"Acquaintances", bank:["Acquaintances","Person's Work","Repair Services","General Construction Firms","Suppliers of Products and Services to Other Businesses","Status Quo","Dan Sullivan","Jean-Baptiste Say","Philippine Entrepreneurship","DTI"]},
+  {q:"An entrepreneurial opportunity discovered when a person encounters an unexpected event that provides a clue to a business venture.", ans:"Chance Event", bank:["Chance Event","Acquaintances","Person's Work","Repair Services","General Construction Firms","Suppliers of Products and Services to Other Businesses","Status Quo","Dan Sullivan","Jean-Baptiste Say","Philippine Entrepreneurship"]},
+  {q:"Customer requests analyzed to give way to idea prompting for new business ventures.", ans:"Idea Prompting", bank:["Idea Prompting","Chance Event","Acquaintances","Person's Work","Repair Services","General Construction Firms","Suppliers of Products and Services to Other Businesses","Status Quo","Dan Sullivan","Jean-Baptiste Say"]},
+  {q:"The former CEO of Lazada Philippines who pushed digital market access for MSMEs.", ans:"Ray Alimurung", bank:["Ray Alimurung","Idea Prompting","Chance Event","Acquaintances","Person's Work","Repair Services","General Construction Firms","Suppliers of Products and Services to Other Businesses","Status Quo","Dan Sullivan"]},
+  {q:"The pioneer of eco-tourism ventures like I Love Foundation's community-based projects in the Philippines.", ans:"Gina Lopez", bank:["Gina Lopez","Ray Alimurung","Idea Prompting","Chance Event","Acquaintances","Person's Work","Repair Services","General Construction Firms","Suppliers of Products and Services to Other Businesses","Status Quo"]},
+  {q:"The feature of entrepreneurship that refers to continuously refining strategies based on feedback.", ans:"Adaptability and Learning Orientation", bank:["Adaptability and Learning Orientation","Gina Lopez","Ray Alimurung","Idea Prompting","Chance Event","Acquaintances","Person's Work","Repair Services","General Construction Firms","Suppliers of Products and Services to Other Businesses"]},
+  {q:"The feature that allows entrepreneurs to inspire others and mobilize resources effectively.", ans:"Leadership and People Skills", bank:["Leadership and People Skills","Adaptability and Learning Orientation","Gina Lopez","Ray Alimurung","Idea Prompting","Chance Event","Acquaintances","Person's Work","Repair Services","General Construction Firms"]},
+  {q:"The Philippine food startup platform cited as an example of entrepreneurship in action.", ans:"Mercato Centrale", bank:["Mercato Centrale","Leadership and People Skills","Adaptability and Learning Orientation","Gina Lopez","Ray Alimurung","Idea Prompting","Chance Event","Acquaintances","Person's Work","Repair Services"]},
+  {q:"The online marketplace that expanded its e-commerce ecosystem supporting small local sellers in the Philippines.", ans:"Lazada Philippines", bank:["Lazada Philippines","Mercato Centrale","Leadership and People Skills","Adaptability and Learning Orientation","Gina Lopez","Ray Alimurung","Idea Prompting","Chance Event","Acquaintances","Person's Work"]},
+  {q:"The course module subject code this quiz is based on.", ans:"GEC 18", bank:["GEC 18","Lazada Philippines","Mercato Centrale","Leadership and People Skills","Adaptability and Learning Orientation","Gina Lopez","Ray Alimurung","Idea Prompting","Chance Event","Acquaintances"]},
+  {q:"The hobby of a person that may turn into a business opportunity because it develops useful skills.", ans:"Person's Hobby", bank:["Person's Hobby","GEC 18","Lazada Philippines","Mercato Centrale","Leadership and People Skills","Adaptability and Learning Orientation","Gina Lopez","Ray Alimurung","Idea Prompting","Chance Event"]},
+  {q:"The type of business ideas search where the exact date when ideas will come is uncertain, so a deliberate search is used to offset this.", ans:"Unanticipated Means", bank:["Unanticipated Means","Person's Hobby","GEC 18","Lazada Philippines","Mercato Centrale","Leadership and People Skills","Adaptability and Learning Orientation","Gina Lopez","Ray Alimurung","Idea Prompting"]},
+  {q:"The act of presenting plans and promises to investors, customers, or teammates that makes selling a constant entrepreneurial activity.", ans:"Salesmanship", bank:["Salesmanship","Unanticipated Means","Person's Hobby","GEC 18","Lazada Philippines","Mercato Centrale","Leadership and People Skills","Adaptability and Learning Orientation","Gina Lopez","Ray Alimurung"]},
+  {q:"The trait that combines personal conviction with humility in undertaking both small and big tasks.", ans:"Self-Confidence and Team Humility", bank:["Self-Confidence and Team Humility","Salesmanship","Unanticipated Means","Person's Hobby","GEC 18","Lazada Philippines","Mercato Centrale","Leadership and People Skills","Adaptability and Learning Orientation","Gina Lopez"]},
+  {q:"The Philippine law known as the Innovative Startup Act passed in 2019.", ans:"Republic Act No. 11337", bank:["Republic Act No. 11337","Self-Confidence and Team Humility","Salesmanship","Unanticipated Means","Person's Hobby","GEC 18","Lazada Philippines","Mercato Centrale","Leadership and People Skills","Adaptability and Learning Orientation"]},
+  {q:"The Philippine law known as the Ease of Doing Business and Efficient Government Service Delivery Act of 2018.", ans:"Republic Act No. 11032", bank:["Republic Act No. 11032","Republic Act No. 11337","Self-Confidence and Team Humility","Salesmanship","Unanticipated Means","Person's Hobby","GEC 18","Lazada Philippines","Mercato Centrale","Leadership and People Skills"]},
+  {q:"The Magna Carta for Small Enterprises Philippine law.", ans:"Republic Act No. 6977", bank:["Republic Act No. 6977","Republic Act No. 11032","Republic Act No. 11337","Self-Confidence and Team Humility","Salesmanship","Unanticipated Means","Person's Hobby","GEC 18","Lazada Philippines","Mercato Centrale"]},
+  {q:"The entrepreneurial characteristic described as building personal runway—the capacity to operate without income during critical startup phases.", ans:"Financial Readiness", bank:["Financial Readiness","Republic Act No. 6977","Republic Act No. 11032","Republic Act No. 11337","Self-Confidence and Team Humility","Salesmanship","Unanticipated Means","Person's Hobby","GEC 18","Lazada Philippines"]},
+  {q:"The act of continuously refining ideas because most ventures evolve far from their original blueprint.", ans:"Flexibility and Evolvability", bank:["Flexibility and Evolvability","Financial Readiness","Republic Act No. 6977","Republic Act No. 11032","Republic Act No. 11337","Self-Confidence and Team Humility","Salesmanship","Unanticipated Means","Person's Hobby","GEC 18"]},
+  {q:"Sustaining personal well-being and avoiding burnout because productivity benefits from holistic care.", ans:"Balance", bank:["Balance","Flexibility and Evolvability","Financial Readiness","Republic Act No. 6977","Republic Act No. 11032","Republic Act No. 11337","Self-Confidence and Team Humility","Salesmanship","Unanticipated Means","Person's Hobby"]},
+  {q:"The process of switching fluidly between big-picture vision and practical detail.", ans:"Zoom Lens Perspective", bank:["Zoom Lens Perspective","Balance","Flexibility and Evolvability","Financial Readiness","Republic Act No. 6977","Republic Act No. 11032","Republic Act No. 11337","Self-Confidence and Team Humility","Salesmanship","Unanticipated Means"]},
+];
+
+const tfData = [
+  {q:"Entrepreneurship can only be practiced in large cities like Metro Manila in the Philippine setting.", ans:false, exp:"False. The module explicitly states that entrepreneurship in the Philippines is NOT confined to large cities. It includes revitalization of existing enterprises and operates across diverse regions including rural areas through MSMEs and cooperatives."},
+  {q:"MSMEs comprise over 99% of all registered businesses in the Philippines.", ans:true, exp:"True. According to the Department of Trade and Industry (DTI, 2023), MSMEs account for 99.58% of all registered businesses in the Philippines."},
+  {q:"MSMEs employ over 63% of the Philippine workforce.", ans:true, exp:"True. The module states that MSMEs employ over 63% of the workforce according to DTI 2023 data."},
+  {q:"An entrepreneur is the same as the process of entrepreneurship.", ans:false, exp:"False. The module clearly differentiates: Entrepreneurship is the economic activity/process, while an Entrepreneur is the person who undertakes entrepreneurial activities."},
+  {q:"According to Dan Sullivan, an entrepreneur should expect compensation before creating value for someone else.", ans:false, exp:"False. Dan Sullivan states that 'an entrepreneur is someone who does not expect compensation until they have created value for someone else.' Reward follows contribution."},
+  {q:"Jean-Baptiste Say views the entrepreneur purely as a financial investor.", ans:false, exp:"False. Say frames the entrepreneur as a 'coordinator of resources—land, labor, and capital'—transforming them into outputs that satisfy market demands. This requires vision, leadership, and courage, not just financial investment."},
+  {q:"The Negosyo Center is a government program managed by DTI.", ans:true, exp:"True. The Negosyo Center is a government program under the Department of Trade and Industry (DTI) that aims to uplift the lives of locally inspired individuals aiming for a better economic situation."},
+  {q:"The StartUp Venture Fund is managed by DOLE.", ans:false, exp:"False. Both the Negosyo Center program and StartUp Venture Fund are managed by DTI (Department of Trade and Industry), not DOLE."},
+  {q:"Entrepreneurship is only about starting brand new ventures and cannot involve revitalizing existing enterprises.", ans:false, exp:"False. The module states entrepreneurship in the Philippines is NOT confined to new ventures; it also involves revitalization of existing enterprises, adaptation of business models to changing market conditions, and leveraging innovation."},
+  {q:"The Philippine creative sector generated approximately PHP 1.94 trillion in 2024.", ans:true, exp:"True. The module states that in 2024, the creative sector in the Philippines generated a staggering PHP 1.94 trillion (~USD 35.7 billion)."},
+  {q:"Filipino entrepreneurs comprise about 30% of adults but generate the majority of employment.", ans:false, exp:"False. Filipino entrepreneurs comprise about 10% of adults (not 30%) but generate around 70% of employment, making them economic linchpins."},
+  {q:"GCash became a fintech unicorn in 2024.", ans:true, exp:"True. GCash's growth under Mynt, which became a fintech unicorn in 2024, transformed digital payments access nationwide according to the module."},
+  {q:"Risk-Taking and Resilience as an entrepreneurial characteristic means avoiding all risks.", ans:false, exp:"False. Risk-Taking and Resilience means embracing uncertainty while persisting through setbacks—not avoiding risks. Entrepreneurs take calculated risks and persist despite failures."},
+  {q:"Value-Driven Action means maximizing profit at any cost.", ans:false, exp:"False. Value-Driven Action means aligning business success with creating real benefits for others—not profit maximization at any cost. Sullivan's principle states reward follows contribution."},
+  {q:"Adaptability and Learning Orientation involves continuously refining strategies based on feedback.", ans:true, exp:"True. Adaptability and Learning Orientation is described as continuously refining strategies based on feedback—one of the six key characteristics of entrepreneurs."},
+  {q:"A small business under the market share approach can control a sizable share of its market.", ans:false, exp:"False. The term 'not dominant' indicates that a small business does not control a sizable share of its market. When total sales are less than 1% of total demand for its products, it may be considered a small business."},
+  {q:"Under the total assets approach, enterprises with total assets valued at 1.5 million and below are classified as microenterprises.", ans:true, exp:"True. With the assets value bracket assigned to small business, enterprises having total assets valued at 1.5 million and below will be classified as 'microenterprises.'"},
+  {q:"One advantage of the total assets approach is that asset values are immune to inflation.", ans:false, exp:"False. One of the DISADVANTAGES of the total assets approach is that asset values are affected by inflation. After many years, inflation alters the nominal value of business assets, and what was previously considered a small business may no longer be classified as such."},
+  {q:"From a business management perspective, the market share approach is more appropriate for defining small business.", ans:true, exp:"True. From business management, the market share approach in defining small business is more appropriate because the target market share is an objective more basic than other objectives."},
+  {q:"A small business may be classified into five types.", ans:true, exp:"True. The module states a small business may be classified into five types: Manufacturing, Service, Wholesaling, Retailing, and General construction firms."},
+  {q:"Wholesalers are usually manufacturers of the goods they sell.", ans:false, exp:"False. Most wholesalers do NOT manufacture the goods they sell. They buy them from the source and concentrate on the business of sales and delivery. Wholesalers are not usually manufacturers—their business is distributing the end products."},
+  {q:"A wholesaler should be considered the same as an 'official distributor' for a brand's product line.", ans:false, exp:"False. The module states a wholesaler should NOT be confused with an 'official distributor'—the wholesaler does not generally offer product support, may not be connected directly to the company, and may even sell competing products."},
+  {q:"Retailing activities are performed mainly by large corporations.", ans:false, exp:"False. The bulk of retailing activities are performed by SMALL businesses—not large corporations. Examples include retail drugstores, fast-food shops, and appliance stores."},
+  {q:"General construction firms operate mostly in the countryside.", ans:true, exp:"True. As a whole, general construction firms employ hundreds of thousands of people and they operate mostly in the countryside."},
+  {q:"Small businesses support the government by paying taxes and performing other functions.", ans:true, exp:"True. 'Supporters of government—Small businesses support the government with taxes they pay, as well as performing other functions' is listed as one of the economic importance of small businesses."},
+  {q:"An employee's income is limited and dependent on industry norms and the financial capability of the company.", ans:true, exp:"True. The module states that an employee's pay is limited and dependent to a large extent on industry norms and the financial capability of the company—and in some firms, depends on the whims of the owner."},
+  {q:"A small business operator has the same opportunity as an employee to reap unlimited profits.", ans:false, exp:"False. If the small business succeeds, all profits big or small accrue to the owner. The module states 'This opportunity is not afforded to the plain employee.'"},
+  {q:"One disadvantage of operating a small business is paperwork and other chores.", ans:true, exp:"True. 'Paperwork and other chores' is explicitly listed as one of the seven disadvantages of operating a small business."},
+  {q:"Risk of losing your entire capital investment is an advantage of small business.", ans:false, exp:"False. Risk of losing your entire capital investment is a DISADVANTAGE of operating a small business, not an advantage."},
+  {q:"According to R.G. Medina, the desire to be one's own boss motivates people to become entrepreneurs.", ans:true, exp:"True. 'The desire to be one's own boss' is listed as the first of four motivations that drive people to become entrepreneurs."},
+  {q:"Financial rewards in entrepreneurship are only modest compared to employment.", ans:false, exp:"False. The module states that 'The financial rewards reaped by successful entrepreneurs are enough to motivate the would-be entrepreneur.' The greater the risk, the greater the reward."},
+  {q:"Engaging in entrepreneurship provides control over work schedules, which is a motivation for quality of life improvement.", ans:true, exp:"True. To some people, engagement in entrepreneurship provides them with some control over their work schedules—they can manage their work at a favorable time—compatible with the quality of life they desire."},
+  {q:"The premise of the module is that if small businesses are managed properly, their chances of becoming large enterprises decrease.", ans:false, exp:"False. The premise is the OPPOSITE: if small businesses are managed properly, their chances of becoming large enterprises are INCREASED."},
+  {q:"A 'sound business idea' helps entrepreneurs save time, money, and effort in pursuing their goals.", ans:true, exp:"True. An entrepreneur who is well-grounded in the concept of a sound business idea will be able to save time, money, and effort in pursuing his goals."},
+  {q:"Unanticipated means of finding business ideas require serious deliberate effort.", ans:false, exp:"False. Unanticipated means is when the entrepreneur finds business ideas WITHOUT serious effort—it includes the person's work, hobbies, acquaintances, and chance events."},
+  {q:"The person's work can be a source of unanticipated business ideas.", ans:true, exp:"True. Employees in direct contact with customers are sometimes confronted with demand for products or services not provided by the company—to the enterprising employee, this may be interpreted as an opportunity for entrepreneurship."},
+  {q:"'Idea prompting' occurs when encounters with someone else's idea or customer requests provide hints or cues leading to business ideas.", ans:true, exp:"True. Encounters with someone else's idea, or a customer's request, or some other event may provide hints or cues leading to business ideas—this is called 'idea prompting.'"},
+  {q:"Market feasibility screening requires that demand be declining to justify investment.", ans:false, exp:"False. Market feasibility requires demand that REMAINS CONSTANT OR SHOWS SIGNS OF GROWTH through long periods—not declining demand. The demand must also be large enough to justify investments."},
+  {q:"Competitive strength in market feasibility is determined in terms of product offerings, price, distribution methods, and promotion methods.", ans:true, exp:"True. The competitive strength of competitors must be determined in terms of offerings, price, distribution methods, promotion methods, and others—to ensure the venture can effectively compete."},
+  {q:"Technical feasibility concerns whether business ideas can be executed in terms of resources, materials, and manpower.", ans:true, exp:"True. Technical feasibility checks that business ideas can be converted into real products or services with the required quality or quantity—difficulties in procurement of materials and manpower must be cleared before proceeding."},
+  {q:"A 'zero listing' result after final selection means all ideas passed.", ans:false, exp:"False. Zero listing means ALL business ideas generated and listed were ELIMINATED—none passed the screening criteria."},
+  {q:"The projected income statement shows the planned cash sales and purchases.", ans:false, exp:"False. The projected CASH FLOW statement shows planned or expected cash sales and/or purchases. The projected income statement summarizes planned revenues, expenses, and profits over a time period."},
+  {q:"Financial feasibility may be determined through an analysis of projected financial statements.", ans:true, exp:"True. Financial feasibility may be determined through an analysis of the financial prospects of the proposed business idea, done in two steps: preparation of projected financial statements and determination and analysis of financial ratios."},
+  {q:"Republic Act No. 11032 simplifies business registration and reduces red tape in the Philippines.", ans:true, exp:"True. The post-test answer confirms Republic Act No. 11032 (Ease of Doing Business and Efficient Government Service Delivery Act of 2018) simplifies business registration and reduces red tape in the Philippines."},
+  {q:"Pakikipagkapwa benefits entrepreneurs by helping them avoid tax obligations.", ans:false, exp:"False. Pakikipagkapwa benefits entrepreneurs by BUILDING COMMUNITY TRUST AND BUSINESS NETWORKS—not by avoiding taxes. It is a Filipino cultural value of mutual care and cooperation."},
+  {q:"A person with a high need for achievement will rely on luck for success.", ans:false, exp:"False. A person with a high need for achievement will SET CHALLENGING GOALS AND PERSIST—not rely on luck. They set their own standards and work to achieve them."},
+  {q:"'Locus of control' refers to the belief that one can control their own business outcomes.", ans:true, exp:"True. Believing that you can control your own business outcomes reflects 'locus of control'—an internal locus of control where the entrepreneur believes outcomes depend on their own actions."},
+  {q:"Entrepreneurship can create new organizations or develop strategies to revitalize mature organizations.", ans:true, exp:"True. The module states entrepreneurship can create new organizations OR develop a strategy to revitalize mature organizations in response to a perceived opportunity."},
+  {q:"The 'product or service offering may be improved' forms of sound business ideas include professionalization, customization, new technology application, import replacement, and internationalization.", ans:true, exp:"True. These are the five forms listed: old type of business can be professionalized, standard product can be customized, new technology can be adapted to manufacture an old product, imported products can be replaced by local products, and business operations can be internationalized."},
+  {q:"Innovation and Technology as an entrepreneurial mechanism slows productivity.", ans:false, exp:"False. Innovation & Technology introduces new products/services and IMPROVES productivity and competitiveness—it does not slow productivity."},
+  {q:"Entrepreneurship supports balanced regional growth by preventing overconcentration in major cities.", ans:true, exp:"True. The module states entrepreneurship supports balanced regional growth, preventing overconcentration in major cities and strengthening local economic resilience."},
+  {q:"The Philippine entrepreneurial landscape faces challenges such as limited access to financing and bureaucratic red tape.", ans:true, exp:"True. The module explicitly states the Philippine entrepreneurial landscape is shaped by challenges such as limited access to financing, bureaucratic red tape, and market competition."},
+  {q:"E-commerce, digital payment systems, and online marketplaces have reduced Filipino entrepreneurs' reach to broader audiences.", ans:false, exp:"False. The module states the OPPOSITE: with the rapid growth of e-commerce, digital payment systems, and online marketplaces, Filipino entrepreneurs are increasingly ABLE TO REACH broader audiences both locally and globally."},
+  {q:"According to the module, large enterprises definitely bring more benefits to the economy than small businesses.", ans:false, exp:"False. While large enterprises bring certain benefits, the module states that 'even if many small businesses will not develop into large businesses, their contribution is still very significant' to the economy."},
+  {q:"Service businesses that include movie houses, resorts, and billiard pool centers are entertainment and recreation services.", ans:true, exp:"True. Entertainment and recreation services include movie houses, resorts, billiard pool centers, and the like—as classified under small service businesses."},
+  {q:"A person who runs their business based solely on prescribed targets without freedom to revise is a small business operator.", ans:false, exp:"False. This describes an EMPLOYEE—who does work based on prescribed targets that may only require less than his full potential. A small business operator's freedom is limited only by his own potential and he can revise targets within short notice."},
+  {q:"According to the module, the Philippine entrepreneurial landscape offers opportunities from digital transformation and government support programs.", ans:true, exp:"True. The module states the landscape is shaped by challenges but also by OPPORTUNITIES stemming from digital transformation, government support programs, and a resilient consumer base."},
+  {q:"A manufacturing business is one that uses components, parts, or raw materials to make a finished good.", ans:true, exp:"True. A manufacturing business is any business that uses components, parts, or raw materials to make a finished good—these can be sold directly to consumers or to other manufacturing businesses."},
+  {q:"A hobby can be a source of a business idea through unanticipated means.", ans:true, exp:"True. The person's hobbies are included as one of the unanticipated means for finding business ideas—there are times when a person's hobby turns out to be a business opportunity, and it is a useful means of developing some skills."},
+  {q:"The module states that finding a job is an easy task in the Philippines.", ans:false, exp:"False. The module states the OPPOSITE: 'Finding a job is not an easy task. The rate of rejection for job applicants, especially in the Philippines is just too high. In reality, some too many people cannot exercise this option.'"},
+  {q:"The Philippine entrepreneurship concept reflects the Filipino spirit of adaptability and perseverance.", ans:true, exp:"True. The module concludes that Philippine entrepreneurship is a dynamic pursuit combining creativity, risk-taking, and social responsibility, 'reflecting the Filipino spirit of adaptability and perseverance.'"},
+];
+
+const enumData = [
+  {q:"Enumerate the FOUR motivations that drive people to become entrepreneurs.", ans:["desire to be one's own boss","desire for financial rewards","desire to create one's own job security","desire to improve one's quality of life"]},
+  {q:"Enumerate the FIVE types of small business.", ans:["manufacturing","service","wholesaling","retailing","general construction firms"]},
+  {q:"Enumerate the SIX key characteristics of entrepreneurs according to research (Kuratko 2017; Hisrich & Peters 2020).", ans:["vision and opportunity recognition","innovation and creativity","risk-taking and resilience","leadership and people skills","adaptability and learning orientation","value-driven action"]},
+  {q:"Enumerate the FOUR criteria for screening business ideas according to R.G. Medina.", ans:["market feasibility","technical feasibility","financing feasibility","financial feasibility"]},
+  {q:"Enumerate the THREE methods in the procedure for determining the best business idea.", ans:["preparation of the list of business ideas","screening of the listed ideas","final selection"]},
+  {q:"Enumerate the TWO methods of searching for business ideas.", ans:["unanticipated means","deliberate search"]},
+  {q:"Enumerate the FOUR sources of business ideas under unanticipated means.", ans:["the person's work","the person's hobbies","the person's acquaintances","a chance event"]},
+  {q:"Enumerate the SEVEN disadvantages of operating a small business.", ans:["uncertainty of income","risk of losing entire capital investment","lower quality of life until business gets established","complete responsibility","having to serve undesirable customers","paperwork and other chores","long hours and demanding work conditions"]},
+  {q:"Enumerate the FOUR advantages of operating a small business (benefits afforded to SBOs).", ans:["opportunity to gain control over own destiny","opportunity to reach full potential","opportunity to reap unlimited profits","opportunity to make a contribution to society and receive recognition"]},
+  {q:"Enumerate the SIX economic roles/functions of small businesses.", ans:["providers of economic opportunities for entrepreneurs","providers of products and services to consumers","suppliers of products and services to other businesses","distributors of products and services of other businesses","supporters of government","providers of employment"]},
+  {q:"Enumerate the THREE projected financial statements used in financial feasibility analysis.", ans:["projected income statement","projected balance sheet statement","projected cash flow statement"]},
+  {q:"Enumerate the THREE possible outcomes of the final selection stage.", ans:["status quo","shortlist","zero listing"]},
+  {q:"Enumerate the FIVE ways the product or service offering may be improved (forms of sound business ideas).", ans:["professionalized","customized","new technology adapted","imported products replaced by local products","internationalized"]},
+  {q:"Enumerate the TWO types of deliberate search for business ideas.", ans:["using search questions","idea prompting"]},
+  {q:"Enumerate the FIVE enhanced entrepreneurial traits reframed with realism and reflection.", ans:["passion with purpose","resilience","self-confidence and team humility","decisive agility","calculated fearlessness"]},
+  {q:"Enumerate the remaining FIVE enhanced entrepreneurial traits (items 6–10).", ans:["financial readiness","flexibility and evolvability","zoom lens perspective","salesmanship","balance"]},
+  {q:"Enumerate the FOUR key ways entrepreneurship drives economic development (overview list).", ans:["boosting innovation and technological advancement","creating jobs and raising income","spurring capital formation and wealth","improving living standards and promoting economic independence"]},
+  {q:"Enumerate the additional two economic development roles of entrepreneurship (completing the full list).", ans:["promoting regional development and economic resilience","national economic growth through GDP contribution"]},
+  {q:"Enumerate the THREE characteristics of small businesses.", ans:["independent management","small capital requirement","mostly local operation"]},
+  {q:"Enumerate the SIX types of small service businesses.", ans:["business services","personal services","repair services","entertainment and recreation","hotels and motels","education services"]},
+  {q:"Enumerate the KEY TERMS listed in the module.", ans:["entrepreneurship","small business","sound business ideas","marketing small business","business plan","innovation"]},
+  {q:"Enumerate the NINE key topics covered in the GEC 18 module guide.", ans:["introduction to entrepreneurship","small business","entrepreneurial traits and personalities","search for sound business ideas","forms of small business ownership","organizing directing and controlling a business","marketing small business","determining the right location","business plan"]},
+  {q:"Enumerate the TWO market feasibility indicators a business idea must pass.", ans:["stable and sufficient demand","potential competitive strength of the firm"]},
+  {q:"Enumerate the THREE requirements set forth in the GEC 18 course.", ans:["course pretest","activities indicated every after the lessons","post-test or final examination"]},
+  {q:"Enumerate the FOUR traits of successful entrepreneurs as identified in 2024–2025 research.", ans:["vision and leadership","resilience and perseverance","adaptability and flexibility","emotional intelligence and creativity"]},
+  {q:"Enumerate the additional trait research finding about startup teams.", ans:["personality traits and team dynamics"]},
+  {q:"Enumerate the TWO components of the competitive strength test in market feasibility.", ans:["product offerings and price","distribution methods and promotion methods"]},
+  {q:"Enumerate the FOUR steps of the financial feasibility determination.", ans:["preparation of projected income statement","preparation of projected balance sheet","preparation of projected cash flow statement","determination and analysis of financial ratios"]},
+  {q:"Enumerate the FIVE Philippine examples of entrepreneurship (the activity) listed in the module.", ans:["growth of mercato centrale as food startup platform","expansion of lazada philippines e-commerce ecosystem","development of eco-tourism resorts in palawan","spread of community-based agribusiness cooperatives in mindanao","creative industries generating php 1.94 trillion"]},
+  {q:"Enumerate the FOUR Philippine examples of entrepreneurs (the persons) listed in the module.", ans:["rj ledesma co-founder of mercato centrale","ray alimurung former ceo of lazada philippines","gina lopez pioneer of eco-tourism ventures","pacita juan founder of figaro coffee company"]},
+];
+
+const essayData = [
+  {q:"Explain what entrepreneurship means in the Philippine context and describe its role in economic development.", keywords:["msmes","economic growth","employment","innovation","dtI","negosyo center","startup","resilience","opportunity","value"]},
+  {q:"Differentiate between entrepreneurship as an economic activity and an entrepreneur as a person. Provide Philippine examples of each.", keywords:["activity","person","process","individual","mercato centrale","lazada","rj ledesma","ray alimurung","risks","rewards"]},
+  {q:"Discuss the key characteristics of successful entrepreneurs based on research (Kuratko 2017; Hisrich & Peters 2020). Give examples of how these apply in the Philippine context.", keywords:["vision","innovation","risk","leadership","adaptability","value-driven","gca","creativity","resilience","opportunity"]},
+  {q:"Explain the role of MSMEs in the Philippine economy, citing specific statistics and government programs that support them.", keywords:["99.58%","63%","dti","negosyo center","startup venture fund","msme","backbone","employment","gdp","philippines"]},
+  {q:"Discuss Dan Sullivan's and Jean-Baptiste Say's views on entrepreneurship and how these principles apply to Filipino entrepreneurs.", keywords:["sullivan","say","compensation","value","coordinator","resources","land labor capital","vision","courage","reward"]},
+  {q:"Describe the nature and types of small businesses and explain their economic importance to the Philippines.", keywords:["manufacturing","service","wholesaling","retailing","construction","independent","local","employment","government","tax"]},
+  {q:"Explain the procedure for determining the best business idea, including the screening criteria and final selection process.", keywords:["preparation","screening","selection","market feasibility","technical","financing","financial","status quo","shortlist","zero listing"]},
+  {q:"Discuss the motivations that drive people to become entrepreneurs and explain how becoming a small business operator (SBO) compares to being an employee or a professional.", keywords:["own boss","financial rewards","job security","quality of life","full potential","unlimited profits","control","destiny","employee","professional"]},
+  {q:"Explain market feasibility as a criterion for screening business ideas. What factors must a business idea demonstrate to pass market feasibility?", keywords:["stable demand","sufficient demand","competitive strength","offerings","price","distribution","promotion","growth","investment","market"]},
+  {q:"Describe the enhanced entrepreneurial traits reframed with realism and reflection as discussed in the module. How do these traits support sustainable business success?", keywords:["passion purpose","resilience","self-confidence","team humility","decisive agility","fearlessness","financial readiness","flexibility","zoom lens","salesmanship"]},
+  {q:"Explain how entrepreneurship contributes to job creation, capital formation, and national economic growth in the Philippines, citing relevant data from the module.", keywords:["7.51 million","php 1.94 trillion","65%","99%","gdp","capital","savings","income","employment","creative industries"]},
+  {q:"Discuss the advantages and disadvantages of operating a small business compared to being an employee or professional.", keywords:["unlimited profits","full potential","control","destiny","uncertainty","risk","paperwork","quality of life","responsibility","recognition"]},
+  {q:"Explain the concept of a 'sound business idea' and the different methods entrepreneurs can use to find and evaluate business ideas.", keywords:["economic opportunity","desirable value","unanticipated","deliberate search","search questions","idea prompting","screening","feasibility","sound","criteria"]},
+  {q:"Describe the role of digital transformation, government support, and cultural values like pakikipagkapwa in shaping Philippine entrepreneurship.", keywords:["e-commerce","digital payments","gcash","negosyo center","dtI","pakikipagkapwa","community trust","networks","resilience","adaptability"]},
+  {q:"Discuss the characteristics of a small business (independent management, small capital requirement, local operation) and explain how these features shape its strengths and limitations.", keywords:["independent","owner manager","small capital","local operation","community","limitations","strengths","flexibility","managerial","market share"]},
+  {q:"Explain technical feasibility as a criterion for business idea screening, including the common difficulties that may arise during evaluation.", keywords:["technical feasibility","materials","manpower","production difficulties","unstable supply","power supply","call center","recruit","quality","quantity"]},
+  {q:"Explain the importance of financial feasibility in evaluating a business idea and the steps involved in determining it.", keywords:["projected income","projected balance sheet","cash flow","financial ratios","profitability","screening","feasibility","revenues","expenses","profit"]},
+  {q:"Discuss how entrepreneurs contribute to innovation and technological advancement in the Philippine economy, citing specific examples.", keywords:["innovation","technology","gcash","fintech","unicorn","digital","lazada","e-commerce","new products","productivity"]},
+  {q:"Explain what it means for an entrepreneur to have 'Vision and Opportunity Recognition' and describe how Filipino entrepreneurs demonstrate this trait.", keywords:["vision","opportunity","unmet needs","solutions","mercato centrale","startup","creative economy","market","envision","recognize"]},
+  {q:"Describe the Philippine Creative Economy's contribution in 2024 and explain how it exemplifies the relationship between entrepreneurship and economic development.", keywords:["php 1.94 trillion","7.51 million jobs","creative sector","usd 35.7 billion","digital content","sustainable brand","exports","entrepreneurship","economic development","2024"]},
+  {q:"Explain what 'Resilience & Perseverance' means as an entrepreneurial trait and why it is critical for business success in the Philippine context.", keywords:["resilience","perseverance","setbacks","failure","persist","uncertainty","challenges","financing","bureaucratic","market competition"]},
+  {q:"Discuss the differences between the 'market share approach' and the 'total assets approach' in defining small business, and identify which is more appropriate for business management.", keywords:["market share","total assets","dominant","independent","1.5 million","5 million","inflation","objective","management","magna carta"]},
+  {q:"Describe what 'Adaptability & Learning Orientation' means as an entrepreneurial characteristic and how it applies to modern Filipino entrepreneurs navigating digital disruption.", keywords:["adaptability","learning","refining","feedback","digital","e-commerce","pivot","evolve","strategies","marketplace"]},
+  {q:"Explain the concept of 'deliberate search' as a method for finding business ideas and describe the two forms it takes, with examples.", keywords:["deliberate search","search questions","idea prompting","customer requests","encounters","cues","hints","business idea","burglaries","casual remark"]},
+  {q:"Discuss entrepreneurship's role in improving living standards, promoting regional development, and reducing dependence on imports in the Philippines.", keywords:["living standards","regional development","import reliance","resilience","decentralize","quality of life","job creation","innovative offerings","diverse","local"]},
+  {q:"Explain the economic importance of wholesaling and retailing as types of small business, including their role in the supply chain.", keywords:["wholesaling","retailing","bulk","repackage","supply chain","consumers","lower price","middlemen","final consumers","distribution"]},
+  {q:"Discuss the concept of 'Calculated Fearlessness' and 'Decisive Agility' and explain why these traits are essential for entrepreneurs operating in uncertain market conditions.", keywords:["calculated fearlessness","decisive agility","educated risks","calm","uncertainty","timely decisions","information","adapt","quickly","learn"]},
+  {q:"Explain the significance of the 'Negosyo Center' and 'StartUp Venture Fund' programs in supporting Filipino entrepreneurs, and analyze their impact on MSMEs.", keywords:["negosyo center","startup venture fund","dti","training","mentorship","funding","msme","uplift","locally inspired","entrepreneurial activity"]},
+  {q:"Discuss why a person's hobby can be a source of a sound business idea and explain the process by which hobbies develop into entrepreneurial opportunities.", keywords:["hobby","unanticipated means","skills","converted","business opportunity","entrepreneur","stories","venture","useful","develop"]},
+  {q:"Synthesize the key takeaways from both topics—Introduction to Entrepreneurship and Small Business—and explain how they form the foundation for developing an effective business plan in the Philippine context.", keywords:["entrepreneurship","small business","msme","business plan","innovation","sound idea","feasibility","traits","philippine","value"]},
+];
+
+// ===================== STATE =====================
+let score = 0;
+let totalAnswered = 0;
+let totalItems = mcData.length + idData.length + tfData.length + enumData.reduce((a,e)=>a+e.ans.length,0) + essayData.length;
+
+function updateProgress() {
+  const pct = (totalAnswered / totalItems) * 100;
+  document.getElementById('progBar').style.width = pct + '%';
+  document.getElementById('scoreDisplay').textContent = score;
+  document.getElementById('totalAnswered').textContent = totalAnswered;
+}
+
+// ===================== RENDER MC =====================
+function buildMC() {
+  const cont = document.getElementById('mc-container');
+  mcData.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'mc-' + i;
+    let optsHtml = item.opts.map((o, j) => {
+      const letters = ['A','B','C','D'];
+      return `<div class="mc-opt" id="mc-opt-${i}-${j}" ondblclick="answerMC(${i},${j})">
+        <span class="opt-letter">${letters[j]}</span><span>${o}</span></div>`;
+    }).join('');
+    card.innerHTML = `<div class="q-num">Question ${i+1} of ${mcData.length}</div>
+      <div class="q-text">${item.q}</div>
+      <p class="hint-note">Double-click an option to answer</p>
+      <div class="mc-options">${optsHtml}</div>
+      <div class="feedback" id="mc-fb-${i}"></div>`;
+    cont.appendChild(card);
+  });
+}
+
+function answerMC(qi, optIdx) {
+  const item = mcData[qi];
+  const opts = document.querySelectorAll(`[id^="mc-opt-${qi}-"]`);
+  opts.forEach(o => { o.classList.add('locked'); });
+  const correct = item.ans;
+  const fb = document.getElementById(`mc-fb-${qi}`);
+  const selectedOpt = document.getElementById(`mc-opt-${qi}-${optIdx}`);
+  const correctOpt = document.getElementById(`mc-opt-${qi}-${correct}`);
+  if (optIdx === correct) {
+    selectedOpt.classList.add('selected-correct');
+    fb.className = 'feedback show correct';
+    fb.innerHTML = '✓ Correct! "' + item.opts[correct] + '" is the right answer.';
+    score++;
+  } else {
+    selectedOpt.classList.add('selected-wrong');
+    correctOpt.classList.add('correct-ans');
+    fb.className = 'feedback show wrong';
+    fb.innerHTML = '✗ Incorrect. The correct answer is: <strong>' + item.opts[correct] + '</strong>';
+  }
+  totalAnswered++;
+  updateProgress();
+}
+
+// ===================== RENDER IDENTIFICATION =====================
+function buildID() {
+  const cont = document.getElementById('id-container');
+  idData.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'id-' + i;
+    const chips = item.bank.map((w,j) => `<span class="id-chip" id="id-chip-${i}-${j}" onclick="selectChip(${i},${j},'${w.replace(/'/g,"\\'")}')"> ${w}</span>`).join('');
+    card.innerHTML = `<div class="q-num">Identification ${i+1} of ${idData.length}</div>
+      <div class="q-text">${item.q}</div>
+      <p class="hint-note">Click a word from the word bank below:</p>
+      <div class="id-choices">${chips}</div>
+      <div class="id-wrap">
+        <input class="id-input" id="id-input-${i}" type="text" placeholder="Your answer..." readonly>
+        <button class="id-check-btn" id="id-btn-${i}" onclick="checkID(${i})" disabled>Check</button>
+      </div>
+      <div class="feedback" id="id-fb-${i}"></div>`;
+    cont.appendChild(card);
+  });
+}
+
+function selectChip(qi, chipIdx, word) {
+  const input = document.getElementById(`id-input-${qi}`);
+  if (input.disabled) return;
+  // deselect previous
+  const allChips = document.querySelectorAll(`[id^="id-chip-${qi}-"]`);
+  allChips.forEach(c => c.style.background = '');
+  input.value = word;
+  document.getElementById(`id-chip-${qi}-${chipIdx}`).style.background = 'var(--accent-light)';
+  document.getElementById(`id-btn-${qi}`).disabled = false;
+}
+
+function checkID(qi) {
+  const item = idData[qi];
+  const input = document.getElementById(`id-input-${qi}`);
+  const btn = document.getElementById(`id-btn-${qi}`);
+  const fb = document.getElementById(`id-fb-${qi}`);
+  const val = input.value.trim().toLowerCase();
+  const correct = item.ans.toLowerCase();
+  input.disabled = true;
+  btn.disabled = true;
+  document.querySelectorAll(`[id^="id-chip-${qi}-"]`).forEach(c => c.classList.add('locked'));
+  if (val === correct) {
+    input.classList.add('correct-field');
+    fb.className = 'feedback show correct';
+    fb.innerHTML = '✓ Correct! The answer is <strong>' + item.ans + '</strong>.';
+    score++;
+  } else {
+    input.classList.add('wrong-field');
+    fb.className = 'feedback show wrong';
+    fb.innerHTML = '✗ Incorrect. The correct answer is: <strong>' + item.ans + '</strong>.';
+  }
+  totalAnswered++;
+  updateProgress();
+}
+
+// ===================== RENDER TRUE/FALSE =====================
+function buildTF() {
+  const cont = document.getElementById('tf-container');
+  tfData.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'tf-' + i;
+    card.innerHTML = `<div class="q-num">True or False ${i+1} of ${tfData.length}</div>
+      <div class="q-text">${item.q}</div>
+      <div class="tf-btns">
+        <button class="tf-btn" id="tf-t-${i}" onclick="answerTF(${i}, true)">TRUE</button>
+        <button class="tf-btn" id="tf-f-${i}" onclick="answerTF(${i}, false)">FALSE</button>
+      </div>
+      <div class="feedback" id="tf-fb-${i}"></div>`;
+    cont.appendChild(card);
+  });
+}
+
+function answerTF(qi, choice) {
+  const item = tfData[qi];
+  const tBtn = document.getElementById(`tf-t-${qi}`);
+  const fBtn = document.getElementById(`tf-f-${qi}`);
+  const fb = document.getElementById(`tf-fb-${qi}`);
+  tBtn.classList.add('locked'); fBtn.classList.add('locked');
+  tBtn.onclick = null; fBtn.onclick = null;
+  const isCorrect = (choice === item.ans);
+  if (isCorrect) {
+    if (choice) tBtn.classList.add('t-correct'); else fBtn.classList.add('f-correct');
+    fb.className = 'feedback show correct';
+    fb.innerHTML = '✓ Correct! <br><em>' + item.exp + '</em>';
+    score++;
+  } else {
+    if (choice) tBtn.classList.add('t-wrong'); else fBtn.classList.add('f-wrong');
+    if (item.ans) tBtn.classList.add('t-correct'); else fBtn.classList.add('f-correct');
+    fb.className = 'feedback show wrong';
+    fb.innerHTML = '✗ Incorrect. The correct answer is <strong>' + (item.ans ? 'TRUE' : 'FALSE') + '</strong>.<br><em>' + item.exp + '</em>';
+  }
+  totalAnswered++;
+  updateProgress();
+}
+
+// ===================== RENDER ENUMERATION =====================
+function buildEnum() {
+  const cont = document.getElementById('enum-container');
+  enumData.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'enum-' + i;
+    const fields = item.ans.map((a, j) =>
+      `<div class="enum-row"><span class="enum-num">${j+1}.</span>
+       <input class="enum-input" id="enum-${i}-${j}" type="text" placeholder="Type answer ${j+1}..."></div>`).join('');
+    card.innerHTML = `<div class="q-num">Enumeration ${i+1} of ${enumData.length}</div>
+      <div class="q-text">${item.q}</div>
+      <div class="enum-fields">${fields}</div>
+      <button class="enum-submit" id="enum-btn-${i}" onclick="checkEnum(${i})">Submit</button>
+      <div class="feedback" id="enum-fb-${i}" style="margin-top:8px"></div>`;
+    cont.appendChild(card);
+  });
+}
+
+function checkEnum(qi) {
+  const item = enumData[qi];
+  let correct = 0;
+  item.ans.forEach((ans, j) => {
+    const input = document.getElementById(`enum-${qi}-${j}`);
+    const val = input.value.trim().toLowerCase();
+    const expected = ans.toLowerCase();
+    input.disabled = true;
+    // partial match (keywords)
+    const keywords = expected.split(' ').filter(w => w.length > 3);
+    const matchCount = keywords.filter(k => val.includes(k)).length;
+    if (val === expected || matchCount >= Math.ceil(keywords.length * 0.6)) {
+      input.classList.add('correct-field');
+      correct++;
+    } else if (matchCount >= 1) {
+      input.classList.add('partial-field');
+      input.value += ' ✓~ (Expected: ' + ans + ')';
+    } else {
+      input.classList.add('wrong-field');
+      input.value = input.value + ' ✗ (Expected: ' + ans + ')';
+    }
+  });
+  const btn = document.getElementById(`enum-btn-${qi}`);
+  btn.disabled = true;
+  const fb = document.getElementById(`enum-fb-${qi}`);
+  if (correct === item.ans.length) {
+    fb.className = 'feedback show correct';
+    fb.innerHTML = `✓ All ${correct} correct!`;
+    score += correct;
+  } else {
+    fb.className = 'feedback show info';
+    fb.innerHTML = `${correct} of ${item.ans.length} correct. Review highlighted items above.`;
+    score += correct;
+  }
+  totalAnswered += item.ans.length;
+  updateProgress();
+}
+
+// ===================== RENDER ESSAY =====================
+function buildEssay() {
+  const cont = document.getElementById('essay-container');
+  essayData.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'essay-' + i;
+    const kwDisplay = item.keywords.map(k => `<em>${k}</em>`).join(', ');
+    card.innerHTML = `<div class="q-num">Essay ${i+1} of ${essayData.length}</div>
+      <div class="q-text">${item.q}</div>
+      <p class="keywords-hint">Key concepts to include: <span>${kwDisplay}</span></p>
+      <textarea class="essay-textarea" id="essay-ta-${i}" placeholder="Write your answer here..."></textarea>
+      <button class="essay-submit" id="essay-btn-${i}" onclick="checkEssay(${i})">Submit & Check Keywords</button>
+      <div class="feedback" id="essay-fb-${i}"></div>`;
+    cont.appendChild(card);
+  });
+}
+
+function checkEssay(qi) {
+  const item = essayData[qi];
+  const ta = document.getElementById(`essay-ta-${qi}`);
+  const fb = document.getElementById(`essay-fb-${qi}`);
+  const btn = document.getElementById(`essay-btn-${qi}`);
+  const val = ta.value.trim().toLowerCase();
+  if (!val || val.length < 30) {
+    fb.className = 'feedback show wrong';
+    fb.innerHTML = '⚠ Please write a more complete answer before submitting.';
+    return;
+  }
+  ta.disabled = true;
+  btn.disabled = true;
+  const found = item.keywords.filter(k => val.includes(k.toLowerCase()));
+  const missing = item.keywords.filter(k => !val.includes(k.toLowerCase()));
+  const pct = Math.round((found.length / item.keywords.length) * 100);
+  let kwHtml = '<div class="keyword-match">';
+  found.forEach(k => kwHtml += `<span class="kw-tag kw-found">✓ ${k}</span>`);
+  missing.forEach(k => kwHtml += `<span class="kw-tag kw-missing">✗ ${k}</span>`);
+  kwHtml += '</div>';
+  if (pct >= 70) {
+    fb.className = 'feedback show correct';
+    fb.innerHTML = `✓ Good answer! You covered ${found.length} of ${item.keywords.length} key concepts (${pct}%).${kwHtml}`;
+    score += Math.round(pct / 20); // up to 5 points
+  } else if (pct >= 40) {
+    fb.className = 'feedback show info';
+    fb.innerHTML = `Partial credit: ${found.length} of ${item.keywords.length} key concepts found (${pct}%). Try to include the missing concepts.${kwHtml}`;
+    score += Math.round(pct / 30);
+  } else {
+    fb.className = 'feedback show wrong';
+    fb.innerHTML = `⚠ Needs improvement: only ${found.length} of ${item.keywords.length} key concepts found (${pct}%). Review the topic.${kwHtml}`;
+  }
+  totalAnswered++;
+  updateProgress();
+}
+
+// ===================== NAVIGATION =====================
+function showSection(name) {
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function resetAll() {
+  score = 0; totalAnswered = 0;
+  ['mc-container','id-container','tf-container','enum-container','essay-container'].forEach(id => {
+    document.getElementById(id).innerHTML = '';
+  });
+  buildMC(); buildID(); buildTF(); buildEnum(); buildEssay();
+  updateProgress();
+  document.getElementById('summaryBox').style.display = 'none';
+  window.scrollTo(0,0);
+}
+
+// ===================== INIT =====================
+buildMC(); buildID(); buildTF(); buildEnum(); buildEssay();
+updateProgress();
+</script>
+</body>
+</html>
